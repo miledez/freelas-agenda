@@ -75,9 +75,11 @@ middleware.ts         redirects unauthenticated requests → /login
 resources/            draft + schema (reference only, not shipped)
 ```
 
-## Deploy (Vercel)
+## Deploy (Supabase + Vercel)
 
-Push to GitHub → import the repo in Vercel → set `NEXT_PUBLIC_SUPABASE_URL` and
+See [`DEPLOY.md`](./DEPLOY.md) for the full click-by-click. In short: create the
+Supabase project and run [`resources/setup.sql`](./resources/setup.sql), then
+import the repo in Vercel → set `NEXT_PUBLIC_SUPABASE_URL` and
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` → deploy. Test on a real phone: both views,
 create, detail, delete, and login persistence across refresh.
 
