@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda — Draft Visual</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .sheet { transition: transform 0.25s ease; transform: translate(-50%, 100%) !important; }
+  .sheet.open { transform: translate(-50%, 0) !important; }
+  .overlay { transition: opacity 0.25s ease; }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-600 antialiased">
+
+<div class="max-w-md mx-auto min-h-screen bg-white flex flex-col relative border-x border-gray-100">
+
+  <!-- Header -->
+  <header class="px-4 pt-6 pb-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400">Agenda</p>
+        <h1 class="text-3xl font-normal tracking-tight text-gray-900 mt-1" id="period-label">Junho 2026</h1>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="navigate(-1)" class="w-10 h-10 flex items-center justify-center rounded-sm border border-gray-100 text-gray-600 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200" aria-label="Anterior">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button onclick="navigate(1)" class="w-10 h-10 flex items-center justify-center rounded-sm border border-gray-100 text-gray-600 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200" aria-label="Próximo">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- View toggle -->
+    <div class="mt-5 grid grid-cols-2 border border-gray-200 rounded-sm overflow-hidden text-sm" role="tablist">
+      <button id="tab-month" onclick="setView('month')" class="py-2 font-medium text-white bg-gray-900 focus:outline-none">Mês</button>
+      <button id="tab-week" onclick="setView('week')" class="py-2 font-normal text-gray-600 bg-white hover:bg-gray-50 focus:outline-none">Semana</button>
+    </div>
+  </header>
+
+  <main class="flex-1 pb-28">
+
+    <!-- ============ MONTH VIEW ============ -->
+    <section id="view-month" class="px-4">
+      <!-- Weekday labels -->
+      <div class="grid grid-cols-7 text-center">
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 py-2">D</span>
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 py-2">S</span>
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 py-2">T</span>
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 py-2">Q</span>
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 py-2">Q</span>
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 py-2">S</span>
+        <span class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 py-2">S</span>
+      </div>
+      <div id="month-grid" class="grid grid-cols-7 border-t border-gray-100"></div>
+
+      <!-- Selected day panel -->
+      <div class="mt-6 border border-gray-200 rounded-lg p-4">
+        <p class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400" id="day-panel-label">Terça, 9 de junho</p>
+        <div id="day-panel-list" class="mt-3 flex flex-col gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ============ WEEK VIEW ============ -->
+    <section id="view-week" class="px-4 hidden">
+      <div id="week-list" class="flex flex-col"></div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button onclick="openSheet()" class="fixed bottom-6 right-6 md:absolute w-14 h-14 bg-gray-900 text-white rounded-lg flex items-center justify-center shadow-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400" aria-label="Novo evento">
+    <i data-lucide="plus" class="w-5 h-5"></i>
+  </button>
+
+  <!-- Overlay -->
+  <div id="overlay" class="overlay fixed inset-0 bg-gray-900/30 opacity-0 pointer-events-none" onclick="dismissAll()"></div>
+
+  <!-- Bottom sheet: event detail -->
+  <div id="detail-sheet" class="sheet fixed bottom-0 left-1/2 w-full max-w-md bg-white rounded-t-lg border-t border-gray-200 shadow-md z-10">
+    <div class="p-6">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5"></div>
+      <p id="d-date" class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400"></p>
+      <h3 id="d-title" class="text-xl font-medium text-gray-900 mt-1"></h3>
+      <p id="d-desc" class="text-base font-normal leading-[1.7] mt-4"></p>
+
+      <div class="mt-8 grid grid-cols-2 gap-4">
+        <button onclick="deleteEvent()" class="py-3 border border-gray-200 text-gray-900 text-base font-normal rounded-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 flex items-center justify-center gap-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>Excluir
+        </button>
+        <button onclick="closeDetail()" class="py-3 bg-gray-900 text-white text-base font-medium rounded-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom sheet: new event -->
+  <div id="sheet" class="sheet fixed bottom-0 left-1/2 w-full max-w-md bg-white rounded-t-lg border-t border-gray-200 shadow-md z-10">
+    <div class="p-6">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-5"></div>
+      <h3 class="text-xl font-medium text-gray-900">Novo evento</h3>
+
+      <div class="mt-6 flex flex-col gap-5">
+        <div>
+          <label for="f-date" class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 block mb-2">Data</label>
+          <input id="f-date" type="date" value="2026-06-09" class="w-full border border-gray-200 rounded-sm px-3 py-2.5 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-300">
+        </div>
+        <div>
+          <label for="f-title" class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 block mb-2">Título</label>
+          <input id="f-title" type="text" placeholder="Ex.: Reunião com a equipe" class="w-full border border-gray-200 rounded-sm px-3 py-2.5 text-base text-gray-900 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-300">
+        </div>
+        <div>
+          <label for="f-desc" class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 block mb-2">Descrição</label>
+          <textarea id="f-desc" rows="3" placeholder="Detalhes opcionais" class="w-full border border-gray-200 rounded-sm px-3 py-2.5 text-base text-gray-900 placeholder:text-gray-300 resize-none focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-300"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <button onclick="cancelSheet()" class="py-3 border border-gray-200 text-gray-900 text-base font-normal rounded-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300">Cancelar</button>
+          <button onclick="saveEvent()" class="py-3 bg-gray-900 text-white text-base font-medium rounded-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------- Mock state ----------
+const TODAY = new Date(2026, 5, 9);
+let current = new Date(2026, 5, 1);      // anchor for month view
+let weekAnchor = new Date(2026, 5, 7);   // sunday of current week
+let view = 'month';
+let selected = '2026-06-09';
+
+let nextId = 7;
+let events = [
+  { id: 1, date: '2026-06-03', title: 'Pagamento aluguel', desc: 'Transferência até 18h' },
+  { id: 2, date: '2026-06-09', title: 'Consulta dentista', desc: 'Clínica no centro, levar documentos' },
+  { id: 3, date: '2026-06-09', title: 'Entrega relatório', desc: '' },
+  { id: 4, date: '2026-06-12', title: 'Aniversário Ana', desc: 'Comprar presente antes' },
+  { id: 5, date: '2026-06-18', title: 'Manutenção carro', desc: 'Revisão dos 30 mil km' },
+  { id: 6, date: '2026-06-25', title: 'Viagem fim de semana', desc: 'Saída às 7h' },
+];
+
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const WEEKDAYS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+
+const iso = d => d.toISOString().slice(0,10);
+const sameDay = (a,b) => iso(a) === iso(b);
+const eventsOn = dateStr => events.filter(e => e.date === dateStr);
+
+// ---------- Month view ----------
+function renderMonth() {
+  document.getElementById('period-label').textContent = `${MONTHS[current.getMonth()]} ${current.getFullYear()}`;
+  const grid = document.getElementById('month-grid');
+  grid.innerHTML = '';
+  const first = new Date(current.getFullYear(), current.getMonth(), 1);
+  const start = new Date(first); start.setDate(1 - first.getDay());
+
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const inMonth = d.getMonth() === current.getMonth();
+    const dStr = iso(d);
+    const has = eventsOn(dStr).length > 0;
+    const isToday = sameDay(d, TODAY);
+    const isSelected = dStr === selected;
+
+    const cell = document.createElement('button');
+    let bg = '';
+    if (inMonth) bg = has ? 'bg-gray-100 hover:bg-gray-200' : 'hover:bg-gray-50';
+    else if (has) bg = 'bg-gray-50';
+    cell.className = 'h-12 flex items-center justify-center border-b border-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-gray-200 ' + bg;
+    cell.onclick = () => { selected = dStr; renderMonth(); renderDayPanel(); };
+
+    const num = document.createElement('span');
+    num.textContent = d.getDate();
+    if (isToday) {
+      num.className = 'w-7 h-7 flex items-center justify-center rounded-lg bg-gray-900 text-white text-sm font-medium';
+    } else if (isSelected) {
+      num.className = 'w-7 h-7 flex items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-900 text-sm font-medium';
+    } else {
+      num.className = 'w-7 h-7 flex items-center justify-center text-sm ' + (inMonth ? (has ? 'text-gray-900 font-medium' : 'text-gray-900') : 'text-gray-300');
+    }
+    cell.appendChild(num);
+
+    grid.appendChild(cell);
+  }
+  renderDayPanel();
+}
+
+function renderDayPanel() {
+  const d = new Date(selected + 'T12:00:00');
+  document.getElementById('day-panel-label').textContent = `${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()].toLowerCase()}`;
+  const list = document.getElementById('day-panel-list');
+  list.innerHTML = '';
+  const evts = eventsOn(selected);
+  if (!evts.length) {
+    list.innerHTML = '<p class="text-sm text-gray-500 leading-[1.6]">Nenhum evento nesta data.</p>';
+    return;
+  }
+  evts.forEach(e => list.appendChild(eventCard(e)));
+}
+
+function eventCard(e) {
+  const card = document.createElement('button');
+  card.onclick = () => openDetail(e.id);
+  card.className = 'w-full text-left bg-white border border-gray-100 rounded-lg p-4 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200';
+  card.innerHTML = `
+    <p class="text-base font-medium text-gray-900 leading-[1.4]">${e.title}</p>
+    ${e.desc ? `<p class="text-sm text-gray-500 leading-[1.6] mt-1">${e.desc}</p>` : ''}
+  `;
+  return card;
+}
+
+// ---------- Week view ----------
+function renderWeek() {
+  const end = new Date(weekAnchor); end.setDate(weekAnchor.getDate() + 6);
+  const sameMonth = weekAnchor.getMonth() === end.getMonth();
+  document.getElementById('period-label').textContent = sameMonth
+    ? `${weekAnchor.getDate()}–${end.getDate()} ${MONTHS[end.getMonth()].slice(0,3)}`
+    : `${weekAnchor.getDate()} ${MONTHS[weekAnchor.getMonth()].slice(0,3)} – ${end.getDate()} ${MONTHS[end.getMonth()].slice(0,3)}`;
+
+  const list = document.getElementById('week-list');
+  list.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekAnchor); d.setDate(weekAnchor.getDate() + i);
+    const dStr = iso(d);
+    const evts = eventsOn(dStr);
+    const isToday = sameDay(d, TODAY);
+
+    const row = document.createElement('div');
+    row.className = 'flex gap-4 py-4 border-b border-gray-100';
+    row.innerHTML = `
+      <div class="w-12 shrink-0 text-center pt-0.5">
+        <p class="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400">${WEEKDAYS[d.getDay()].slice(0,3)}</p>
+        <p class="mt-1 mx-auto w-8 h-8 flex items-center justify-center text-base ${isToday ? 'bg-gray-900 text-white rounded-lg font-medium' : 'text-gray-900'}">${d.getDate()}</p>
+      </div>
+      <div class="flex-1 flex flex-col gap-2 min-w-0" data-day="${dStr}"></div>
+    `;
+    const slot = row.querySelector('[data-day]');
+    if (!evts.length) {
+      slot.innerHTML = '<p class="text-sm text-gray-400 leading-[1.6] pt-2">—</p>';
+    } else {
+      evts.forEach(e => slot.appendChild(eventCard(e)));
+    }
+    list.appendChild(row);
+  }
+}
+
+// ---------- Navigation & view switching ----------
+function setView(v) {
+  view = v;
+  document.getElementById('view-month').classList.toggle('hidden', v !== 'month');
+  document.getElementById('view-week').classList.toggle('hidden', v !== 'week');
+  const on = 'py-2 font-medium text-white bg-gray-900 focus:outline-none';
+  const off = 'py-2 font-normal text-gray-600 bg-white hover:bg-gray-50 focus:outline-none';
+  document.getElementById('tab-month').className = v === 'month' ? on : off;
+  document.getElementById('tab-week').className = v === 'week' ? on : off;
+  v === 'month' ? renderMonth() : renderWeek();
+}
+
+function navigate(dir) {
+  if (view === 'month') {
+    current = new Date(current.getFullYear(), current.getMonth() + dir, 1);
+    renderMonth();
+  } else {
+    weekAnchor.setDate(weekAnchor.getDate() + dir * 7);
+    renderWeek();
+  }
+}
+
+// ---------- Sheets & overlay ----------
+let detailId = null;
+
+function showOverlay() {
+  const ov = document.getElementById('overlay');
+  ov.classList.remove('pointer-events-none');
+  ov.classList.add('opacity-100');
+}
+function hideOverlay() {
+  const ov = document.getElementById('overlay');
+  ov.classList.add('pointer-events-none');
+  ov.classList.remove('opacity-100');
+}
+
+function openSheet() {
+  document.getElementById('f-date').value = selected;
+  document.getElementById('sheet').classList.add('open');
+  showOverlay();
+}
+function closeSheet() {
+  document.getElementById('sheet').classList.remove('open');
+  hideOverlay();
+}
+function clearForm() {
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-desc').value = '';
+}
+function cancelSheet() {
+  clearForm();
+  closeSheet();
+}
+function saveEvent() {
+  const date = document.getElementById('f-date').value;
+  const title = document.getElementById('f-title').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  if (!date || !title) return;
+  events.push({ id: nextId++, date, title, desc });
+  clearForm();
+  closeSheet();
+  selected = date;
+  view === 'month' ? renderMonth() : renderWeek();
+}
+
+// ---------- Event detail ----------
+function openDetail(id) {
+  const e = events.find(ev => ev.id === id);
+  if (!e) return;
+  detailId = id;
+  const d = new Date(e.date + 'T12:00:00');
+  document.getElementById('d-date').textContent = `${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
+  document.getElementById('d-title').textContent = e.title;
+  const desc = document.getElementById('d-desc');
+  desc.textContent = e.desc || 'Sem descrição.';
+  desc.className = 'text-base font-normal leading-[1.7] mt-4 ' + (e.desc ? 'text-gray-600' : 'text-gray-400');
+  document.getElementById('detail-sheet').classList.add('open');
+  showOverlay();
+}
+function closeDetail() {
+  detailId = null;
+  document.getElementById('detail-sheet').classList.remove('open');
+  hideOverlay();
+}
+function deleteEvent() {
+  if (detailId === null) return;
+  events = events.filter(e => e.id !== detailId);
+  closeDetail();
+  view === 'month' ? renderMonth() : renderWeek();
+}
+
+function dismissAll() {
+  clearForm();
+  document.getElementById('sheet').classList.remove('open');
+  closeDetail();
+}
+
+renderMonth();
+lucide.createIcons();
+</script>
+</body>
+</html>
