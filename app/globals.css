@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gray-50 text-gray-600 antialiased;
+}
+
+/* Bottom sheets slide up from the bottom; left-1/2 + translateX(-50%) centers
+   them within the max-w-md column. Mirrors the approved draft exactly. */
+.sheet {
+  transition: transform 0.25s ease;
+  transform: translate(-50%, 100%);
+}
+
+.sheet.open {
+  transform: translate(-50%, 0);
+}
+
+.overlay {
+  transition: opacity 0.25s ease;
+}
