@@ -5,7 +5,7 @@ type ViewToggleProps = {
   onChange: (view: View) => void;
 };
 
-const ON = "py-2 font-medium text-white bg-gray-900 focus:outline-none";
+const ON = "py-2 font-medium text-white bg-brand-600 focus:outline-none";
 const OFF =
   "py-2 font-normal text-gray-600 bg-white hover:bg-gray-50 focus:outline-none";
 

@@ -49,7 +49,7 @@ export default function MonthGrid({
           let numClass: string;
           if (isToday) {
             numClass =
-              "w-7 h-7 flex items-center justify-center rounded-lg bg-gray-900 text-white text-sm font-medium";
+              "w-7 h-7 flex items-center justify-center rounded-lg bg-brand-600 text-white text-sm font-medium";
           } else if (isSelected) {
             numClass =
               "w-7 h-7 flex items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-900 text-sm font-medium";

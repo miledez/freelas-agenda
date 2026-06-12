@@ -28,4 +28,8 @@ create policy "authenticated can delete events"
   to authenticated
   using (true);
 
--- No update policy in v1 (editing is out of scope).
+create policy "authenticated can update events"
+  on public.events for update
+  to authenticated
+  using (true)
+  with check (true);

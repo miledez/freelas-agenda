@@ -10,7 +10,7 @@ export default function Header({ periodLabel, onPrev, onNext }: HeaderProps) {
   return (
     <div className="flex items-center justify-between">
       <div>
-        <p className="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400">
+        <p className="text-[11px] uppercase tracking-[0.15em] font-semibold text-brand-600">
           Agenda
         </p>
         <h1 className="text-3xl font-normal tracking-tight text-gray-900 mt-1">

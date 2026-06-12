@@ -9,7 +9,7 @@ import ViewToggle, { type View } from "@/components/ViewToggle";
 import MonthGrid from "@/components/MonthGrid";
 import WeekList from "@/components/WeekList";
 import DayPanel from "@/components/DayPanel";
-import NewEventSheet from "@/components/NewEventSheet";
+import NewEventSheet, { type EventFormMode } from "@/components/NewEventSheet";
 import EventDetailSheet from "@/components/EventDetailSheet";
 
 import { createClient } from "@/lib/supabase/client";
@@ -17,6 +17,7 @@ import {
   create,
   listByRange,
   remove,
+  update,
   type CalendarEvent,
   type NewEvent,
 } from "@/lib/events";
@@ -49,7 +50,10 @@ export default function CalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [newOpen, setNewOpen] = useState(false);
+  // The event form sheet is shared between creating and editing. `formMode`
+  // null = closed; `editTarget` is the event being edited (null when creating).
+  const [formMode, setFormMode] = useState<EventFormMode | null>(null);
+  const [editTarget, setEditTarget] = useState<CalendarEvent | null>(null);
   const [detailEvent, setDetailEvent] = useState<CalendarEvent | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -90,19 +94,35 @@ export default function CalendarPage() {
     }
   }
 
+  function openNew() {
+    setEditTarget(null);
+    setFormMode("create");
+  }
+
+  function openEdit(event: CalendarEvent) {
+    setDetailEvent(null);
+    setEditTarget(event);
+    setFormMode("edit");
+  }
+
   async function handleSave(event: NewEvent) {
     setSaving(true);
     try {
-      await create(event);
+      if (formMode === "edit" && editTarget) {
+        await update(editTarget.id, event);
+      } else {
+        await create(event);
+      }
       setSelected(event.date);
-      // Move the active view to contain the new date so it is visible.
+      // Move the active view to contain the saved date so it is visible.
       const d = parseISO(event.date);
       if (view === "month") setCurrent(firstOfMonth(d));
       else setWeekAnchor(startOfWeek(d));
-      setNewOpen(false);
+      setFormMode(null);
+      setEditTarget(null);
       setReloadKey((k) => k + 1);
     } catch (err) {
-      console.error("Failed to create event", err);
+      console.error("Failed to save event", err);
     } finally {
       setSaving(false);
     }
@@ -122,7 +142,8 @@ export default function CalendarPage() {
   }
 
   function dismissAll() {
-    setNewOpen(false);
+    setFormMode(null);
+    setEditTarget(null);
     setDetailEvent(null);
   }
 
@@ -135,7 +156,7 @@ export default function CalendarPage() {
 
   const periodLabel =
     view === "month" ? monthLabel(current) : weekRangeLabel(weekAnchor);
-  const overlayActive = newOpen || detailEvent !== null;
+  const overlayActive = formMode !== null || detailEvent !== null;
 
   return (
     <div className="max-w-md mx-auto min-h-screen bg-white flex flex-col relative border-x border-gray-100">
@@ -187,8 +208,8 @@ export default function CalendarPage() {
 
       {/* FAB */}
       <button
-        onClick={() => setNewOpen(true)}
-        className="fixed bottom-6 right-6 md:absolute w-14 h-14 bg-gray-900 text-white rounded-lg flex items-center justify-center shadow-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400"
+        onClick={openNew}
+        className="fixed bottom-6 right-6 md:absolute w-14 h-14 bg-brand-600 text-white rounded-lg flex items-center justify-center shadow-md hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-400"
         aria-label="Novo evento"
       >
         <Plus className="w-5 h-5" />
@@ -207,14 +228,18 @@ export default function CalendarPage() {
         event={detailEvent}
         deleting={deleting}
         onClose={() => setDetailEvent(null)}
+        onEdit={openEdit}
         onDelete={handleDelete}
       />
 
       <NewEventSheet
-        open={newOpen}
-        date={selected}
+        open={formMode !== null}
+        mode={formMode ?? "create"}
+        date={formMode === "edit" && editTarget ? editTarget.date : selected}
+        initialTitle={editTarget?.title}
+        initialDescription={editTarget?.description}
         saving={saving}
-        onClose={() => setNewOpen(false)}
+        onClose={dismissAll}
         onSave={handleSave}
       />
     </div>
