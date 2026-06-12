@@ -63,8 +63,16 @@ Pinned to Next 14.2.35 (latest patched 14.x). Remaining `npm audit` highs only c
 - [ ] Cancelar clears + closes; overlay tap dismisses; Salvar requires title
 - [ ] Tapping event card opens detail sheet (date label, title, desc / "Sem descrição.")
 - [ ] Excluir asks confirmation, deletes, view refreshes
+- [ ] Editar opens the form pre-filled, saves changes, view refreshes
 - [ ] All copy PT-BR, identical to draft
 - [ ] Login gate works; session survives refresh; direct URL access redirects
 
+## Post-launch additions (2026-06-12)
+- Edit event: "Editar" in the detail sheet reuses the event form sheet in edit
+  mode; backed by `update()` in `lib/events.ts` + an UPDATE RLS policy
+  (`resources/schema.sql` / `setup.sql` — run the policy on the live DB).
+- Subtle brand-blue accent from the Freelas App logo on CTAs / active states /
+  FAB / today marker; backgrounds stay white. See `tailwind.config.ts`.
+
 ## Out of scope (v1)
-Event editing, times, realtime multi-device sync, per-user accounts, notifications, recurring events.
+Times, realtime multi-device sync, per-user accounts, notifications, recurring events.

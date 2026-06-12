@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 const INPUT =
-  "w-full border border-gray-200 rounded-sm px-3 py-2.5 text-base text-gray-900 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-300";
+  "w-full border border-gray-200 rounded-sm px-3 py-2.5 text-base text-gray-900 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-300";
 const LABEL =
   "text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400 block mb-2";
 
@@ -37,7 +37,7 @@ export default function LoginPage() {
   return (
     <div className="max-w-md mx-auto min-h-screen bg-white flex flex-col justify-center border-x border-gray-100">
       <div className="px-4 pb-16">
-        <p className="text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400">
+        <p className="text-[11px] uppercase tracking-[0.15em] font-semibold text-brand-600">
           Agenda
         </p>
         <h1 className="text-3xl font-normal tracking-tight text-gray-900 mt-1">
@@ -79,7 +79,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="py-3 bg-gray-900 text-white text-base font-medium rounded-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-60"
+            className="py-3 bg-brand-600 text-white text-base font-medium rounded-sm hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-400 disabled:opacity-60"
           >
             Entrar
           </button>

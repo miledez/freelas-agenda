@@ -21,11 +21,12 @@ A mobile-first shared calendar web app. Date-only events (no times): title + des
 
 ## Design system (extracted from draft — strictly enforced)
 - Font: Inter (300/400/500/600) via next/font or Google Fonts. No other fonts.
-- Colors: Tailwind gray scale only. white bg, gray-50 page bg, gray-100/200 borders, gray-400 labels, gray-500 small text, gray-600 body, gray-900 headings/primary actions. No other colors.
+- Colors: gray scale for surfaces + text (white bg, gray-50 page bg, gray-100/200 borders, gray-400 labels, gray-500 small text, gray-600 body, gray-900 headings). Backgrounds stay white/light.
+- Brand accent (approved): a subtle blue from the Freelas App logo, defined as the `brand` scale in `tailwind.config.ts`. Used ONLY for primary CTAs (Salvar, Entrar, Editar), the active view tab, the FAB, the "today" marker, the "Agenda" eyebrow, and input focus rings — `brand-600` fill, `brand-700` hover, `brand-300/400` rings. Do not tint backgrounds or body text.
 - Labels: `text-[11px] uppercase tracking-[0.15em] font-semibold text-gray-400`
 - Borders 1px; radius `rounded-sm` (buttons/inputs) and `rounded-lg` (cards/sheets/day squares); flat — `shadow-md` ONLY on bottom sheets and FAB.
 - App shell: `max-w-md mx-auto` white column on gray-50, `border-x border-gray-100`.
-- Key states: today = filled gray-900 square w/ white number; selected day = outlined white square; day with events = whole cell filled gray-100 (gray-50 if outside current month), number font-medium.
+- Key states: today = filled brand-600 square w/ white number; selected day = outlined white square; day with events = whole cell filled gray-100 (gray-50 if outside current month), number font-medium.
 - Bottom sheets slide up from bottom with dark overlay (`bg-gray-900/30`), drag-handle bar, 0.25s ease transform.
 
 ## Architecture
@@ -59,7 +60,7 @@ Client components for the calendar (interactive); server only where needed (auth
 - `middleware.ts` protects everything except `/login`.
 
 ## Data model
-See `resources/schema.sql`. Single table `events(id, date, title, description, created_at)`. RLS: authenticated role gets select/insert/delete. No update needed in v1 (no edit feature in draft).
+See `resources/schema.sql`. Single table `events(id, date, title, description, created_at)`. RLS: authenticated role gets select/insert/update/delete. (Update added for the approved edit-event feature.)
 
 ## Environment
 - Dev machine: WSL2 Ubuntu on Windows. Repo under `~/` like other projects.
@@ -68,6 +69,6 @@ See `resources/schema.sql`. Single table `events(id, date, title, description, c
 
 ## Hard rules
 1. Parity first: replicate the draft before proposing improvements.
-2. Two approved additions beyond the draft (UX safety): inline validation message when saving with empty title, and a confirmation step on Excluir ("Excluir este evento?").
-3. Refetch (or optimistically update) after create/delete so all views stay correct. Realtime sync between devices is OUT of v1 scope.
+2. Approved additions beyond the draft: (a) inline validation message when saving with empty title; (b) a confirmation step on Excluir ("Excluir este evento?"); (c) edit an existing event (Editar in the detail sheet, reusing the event form sheet in "edit" mode); (d) a subtle brand-blue accent from the Freelas App logo (see Design system).
+3. Refetch (or optimistically update) after create/edit/delete so all views stay correct. Realtime sync between devices is OUT of v1 scope.
 4. Keep STATUS.md updated after every work session.

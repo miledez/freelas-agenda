@@ -33,7 +33,7 @@ export default function WeekList({
                 className={
                   "mt-1 mx-auto w-8 h-8 flex items-center justify-center text-base " +
                   (isToday
-                    ? "bg-gray-900 text-white rounded-lg font-medium"
+                    ? "bg-brand-600 text-white rounded-lg font-medium"
                     : "text-gray-900")
                 }
               >

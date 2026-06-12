@@ -35,7 +35,12 @@ create policy "authenticated can delete events"
   to authenticated
   using (true);
 
--- No update policy in v1 (editing is out of scope).
+drop policy if exists "authenticated can update events" on public.events;
+create policy "authenticated can update events"
+  on public.events for update
+  to authenticated
+  using (true)
+  with check (true);
 
 -- 3) Optional seed data ------------------------------------------------------
 -- Uncomment to load the sample events from the draft for a quick smoke test.

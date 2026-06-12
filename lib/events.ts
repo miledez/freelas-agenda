@@ -48,6 +48,22 @@ export async function create(event: NewEvent): Promise<CalendarEvent> {
   return data as CalendarEvent;
 }
 
+export async function update(id: string, event: NewEvent): Promise<CalendarEvent> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .update({
+      date: event.date,
+      title: event.title,
+      description: event.description,
+    })
+    .eq("id", id)
+    .select()
+    .single();
+  if (error) throw error;
+  return data as CalendarEvent;
+}
+
 export async function remove(id: string): Promise<void> {
   const supabase = createClient();
   const { error } = await supabase.from("events").delete().eq("id", id);
